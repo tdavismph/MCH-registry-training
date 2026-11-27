@@ -116,7 +116,7 @@ function vHome(){const partTags=ps=>ps.map(p=>'<span class="tag" style="--c:'+PA
   o+='<div class="row"><button class="pri" data-go="map" style="font-size:17px;padding:12px 22px">Go to the lessons</button></div>';return o;}
 function vMap(){const ls=myLessons(),b=ls.filter(built),d=b.filter(l=>ST.done[l.id]),r=ROLES[ST.role];
   let o="<h1>Lessons for the "+esc(r.name)+'</h1><p class="muted">'+d.length+" of "+b.length+" lessons done. "+total()+' points.</p><div class="prog"><i style="width:'+(b.length?100*d.length/b.length:0)+'%"></i></div>';
-  o+='<p class="small muted">Each part has its own colour and names the role that first needs it. Lessons marked "being written" are planned and not yet built.</p>';
+  o+='<p class="small muted">Each part has its own colour and names the role that first needs it.</p>';
   for(const p of myParts()){const P=PARTS[p];o+='<div class="part" style="--c:'+P.c+'"><h2><span class="n">'+(/\d/.test(p)?"Part "+p:"Track")+"</span> "+esc(P.title)+' <span class="tag" style="--c:'+P.c+'">'+esc(P.who)+"</span>"+(r.optional&&r.optional.includes(p)?' <span class="small muted">optional</span>':"")+"</h2>"+
     LESSONS.filter(l=>l.part===p).map(l=>{const dn=ST.done[l.id],pc=dn?Math.round(100*dn.pts/dn.max):0;return '<button class="les" data-lesson="'+l.id+'"'+(built(l)?"":" disabled")+'><span class="no">'+l.id+'</span><span class="t">'+esc(l.title)+'</span><span class="f">'+(built(l)?esc(l.fmt)+" · "+l.mins+" min":"being written")+"</span>"+(dn?starHtml(stars(pc))+'<span class="small" style="font-weight:800;width:44px;text-align:right">'+pc+"%</span>":'<span style="width:44px"></span>')+"</button>";}).join("")+"</div>";}
   if(r.optional)o+='<div class="card"><h2>The community team\'s own lessons</h2><p class="small">Facility staff may also take the full lessons for Care Group Volunteers and CHWs. They are optional and count toward your score only if you choose them.</p><div class="row"><button data-act="opt">'+(ST.opt?"Remove the optional lessons":"Add the optional lessons (Parts 2 and 3)")+"</button></div></div>";
@@ -197,5 +197,6 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="numan
   bar.addEventListener("keydown",e=>{if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;const cur=$("#left").getBoundingClientRect().width+(e.key==="ArrowLeft"?-40:40);document.documentElement.style.setProperty("--lw",Math.max(300,Math.min(innerWidth-290,cur))+"px");});
   try{const w=localStorage.getItem(KEY+"w");if(w&&/px|%/.test(w))document.documentElement.style.setProperty("--lw",w.trim());}catch(e){}})();
 
-FR().src=REG+"#example";FR().addEventListener("load",()=>R.hook());
+FR().addEventListener("load",()=>R.hook());
+R.load().then(ok=>{if(ok&&!RUN)R.role("chv|s_chv00|ke");});   // before any lesson: the practice copy, as a Care Group Volunteer
 render();

@@ -9,4 +9,6 @@ An interactive training manual for the [CBIO+ MCH Register](https://tdavismph.gi
 
 The manual must be served from the same site as the Register (tdavismph.github.io), because it reads the Register in the other pane. Turn on GitHub Pages for this repository (Settings, Pages, Deploy from a branch, main, root), then open https://tdavismph.github.io/MCH-registry-training/.
 
+Status: all 44 lessons are built, in seven parts: Starting out (everyone), Home visits (Care Group Volunteer), the CHW's visits and her Care Group, Supervision and reports (Supervisor), Setting up and running the programme (Administrator), Facility staff, and Census (Enumerators). The lessons are in English.
+
 Each lesson starts from a fresh copy of the Register's example data. The example data is kept on the device, so anything a learner had tried in the Register's own example mode in the same browser is cleared when a lesson starts.
