@@ -2,7 +2,7 @@
    Palette and type follow the Register. Each part of the course has its own colour, used wherever that part appears. */
 :root{--bg:#eef2ef;--surface:#ffffff;--ink:#16302b;--muted:#586b66;--line:#cfd9d4;--accent:#1c6aa8;--accent-ink:#ffffff;--soft:#dcebf7;
   --good:#1b6b43;--good-bg:#dff1e6;--bad:#a3261e;--bad-bg:#f9dedb;--warn-bg:#fbeccb;--you:#1c6aa8;--them:#e7ece9;
-  --p1:#5b6b7a;--p2:#2e8b57;--p3:#c9741a;--p4:#7b3fa0;--p5:#1c6aa8;--pF:#0e8a8a;--pE:#a8473a;
+  --p1:#5b6b7a;--p2:#2e8b57;--p3:#c9741a;--p4:#7b3fa0;--p5:#1c6aa8;--pF:#0e8a8a;--pE:#a8473a;--pK:#5a4fb0;
   --body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--lw:42%;color-scheme:light}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
