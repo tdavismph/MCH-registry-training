@@ -6,7 +6,7 @@ const SERVER={url:QS.get("srv")||"https://gfnsviikjfczavcgpiok.supabase.co",key:
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KEY="mchtrain1";
-let ST={name:"",role:"chv",done:{},opt:false};
+let ST={name:"",role:"chv",done:{},opt:false,lang:"en"};
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.done)ST=Object.assign(ST,j);}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}};
 let AUTH=null;try{AUTH=JSON.parse(sessionStorage.getItem(KEY+"a")||"null");}catch(e){}
@@ -21,7 +21,13 @@ const total=()=>Object.values(ST.done).reduce((a,d)=>a+d.pts,0);
 const stars=p=>p>=90?3:p>=70?2:1;
 const starHtml=n=>'<span class="stars" aria-label="'+n+' of 3 stars">'+"★".repeat(n)+"<i>"+"★".repeat(3-n)+"</i></span>";
 const fillRaw=(t,V)=>String(t).replace(/\{(\w+)\}/g,(m,k)=>V&&V[k]!=null?V[k]:m);
-const fill=(t,V)=>String(t).replace(/\{(\w+)\}/g,(m,k)=>V&&V[k]!=null?esc(V[k]):m);
+// Language: lesson text is looked up by its English wording in lang_sw.js (SWL). Text with no entry stays in English.
+const SWON=()=>ST.lang==="sw"&&typeof SWL!=="undefined";
+const TR=t=>SWON()&&typeof t==="string"&&SWL[t]||t;
+const lesInLang=l=>!SWON()||!!SWL[l.title];
+// The fixed words of the manual itself: replaced where they stand between tags.
+const chrome=h=>{if(!SWON())return h;for(const k in SWC)h=h.split(">"+k+"<").join(">"+SWC[k]+"<");return h;};
+const fill=(t,V)=>String(TR(t)).replace(/\{(\w+)\}/g,(m,k)=>V&&V[k]!=null?esc(V[k]):m);
 
 /* ---------- the Register in the other pane ---------- */
 const FR=()=>$("#reg");
@@ -34,7 +40,8 @@ const R={ok:true,
     if(first)f.src=REG+"#example";else{try{f.contentWindow.__old=1;f.contentWindow.location.reload();}catch(e){f.src=REG+"#example";}}
     for(let i=0;i<160;i++){await new Promise(r=>setTimeout(r,250));try{const w=f.contentWindow;if(w.__old)continue;if(w.eval(R.live)){if(w.eval(R.fresh)===true){R.hook();return true;}}}catch(e){if(e&&e.name==="SecurityError"){R.ok=false;break;}}}
     regMsg(R.ok?"The Register did not open. Check the connection and touch \"Start this lesson again\".":"This page cannot see into the Register here. The training works when both are opened from the project's website.");return false;},
-  role(id){return R.ev('(()=>{const [r,i,pg]='+JSON.stringify(id)+'.split("|");S.sess={role:r,id:i||null,prog:pg||null};if(pg)setProg(pg);save();go(r==="admin"?"admin":r==="sup"?"due":r==="fac"?"refs":r==="enum"?"czhome":"due");return S.sess.role})()');},
+  lang(){return R.ev('(()=>{lang=S.lang='+JSON.stringify(ST.lang==="sw"?"sw":"en")+';save();render();return true})()');},
+  role(id){R.lang();return R.ev('(()=>{const [r,i,pg]='+JSON.stringify(id)+'.split("|");S.sess={role:r,id:i||null,prog:pg||null};if(pg)setProg(pg);save();go(r==="admin"?"admin":r==="sup"?"due":r==="fac"?"refs":r==="enum"?"czhome":"due");return S.sess.role})()');},
   show(sel){try{const d=FR().contentWindow.document,e=d.querySelector(sel);if(!e)return false;e.scrollIntoView({block:"center",behavior:"smooth"});const o=e.style.outline,f=e.style.outlineOffset;e.style.outline="4px solid #e39b2d";e.style.outlineOffset="3px";setTimeout(()=>{try{e.style.outline=o;e.style.outlineOffset=f;}catch(x){}},2600);return true;}catch(e){return false;}},
   hook(){try{const d=FR().contentWindow.document;if(d.__hooked)return;d.__hooked=1;d.addEventListener("click",onRegClick,true);}catch(e){}}};
 function regMsg(t){const e=$("#regmsg");e.textContent=t||"";e.style.display=t?"block":"none";}
@@ -104,11 +111,12 @@ const maxAll=()=>LESSONS.filter(built).reduce((a,l)=>a+lesMax(l),0);
 /* ---------- screens ---------- */
 function render(){const v=$("#view");document.querySelectorAll("header.top [data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===V0.view||(b.dataset.go==="map"&&V0.view==="lesson")));
   $("#pts").textContent=total()+" points";$("#teambtn").hidden=!["admin","sup","chw"].includes(ST.role);
-  v.innerHTML=({home:vHome,map:vMap,lesson:vLesson,board:vBoard,team:vTeam}[V0.view])();
+  v.innerHTML=chrome(({home:vHome,map:vMap,lesson:vLesson,board:vBoard,team:vTeam}[V0.view])());
   const c=v.querySelector(".chat");if(c)c.scrollTop=c.scrollHeight;
   if(V0.view!=="lesson")v.scrollTop=0;else{const f=v.querySelector(".fb");if(f)f.scrollIntoView({block:"nearest"});}}
 function vHome(){const partTags=ps=>ps.map(p=>'<span class="tag" style="--c:'+PARTS[p].c+'">'+(/\d/.test(p)?"Part "+p:PARTS[p].title)+"</span>").join(" ");
   let o='<h1>MCH Register Training</h1><p class="muted">Learn the CBIO+ MCH Register by using it. Directions appear on this side. You do each task in the Register on the other side, on example data.</p>';
+  o+='<div class="card"><h2>Language · Lugha</h2><div class="row"><button class="role'+(ST.lang!=="sw"?" on":"")+'" data-lang="en" style="min-width:140px"><b>English</b></button><button class="role'+(ST.lang==="sw"?" on":"")+'" data-lang="sw" style="min-width:140px"><b>Kiswahili</b></button></div><p class="small muted">Kiswahili: Part 1 so far. Other lessons are shown in English, and the Register beside them is in Kiswahili. · Kiswahili: Sehemu ya 1 kwa sasa.</p></div>';
   o+='<div class="card"><h2>1. Your name</h2><input id="nm" type="text" placeholder="Your name, for the leader board" value="'+esc(ST.name)+'" autocomplete="name"></div>';
   o+='<div class="card"><h2>2. Your role</h2><p class="small muted">Each role takes the parts shown in colour. A role further along takes everything before it as well.</p><div class="roles">'+Object.entries(ROLES).map(([k,r])=>'<button class="role'+(ST.role===k?" on":"")+'" data-role="'+k+'"><b>'+r.name+"</b><span>"+partTags(r.parts)+"</span>"+(r.optional?'<span class="small muted">Optional: '+r.optional.map(p=>"Part "+p).join(", ")+"</span>":"")+"</button>").join("")+"</div></div>";
   o+='<div class="card"><h2>3. Keeping your score</h2>'+(AUTH?'<p>Signed in as <b>'+esc(AUTH.name)+'</b>. Your scores are recorded on the project server.</p><div class="row"><button data-act="signout">Sign out</button></div>':'<p class="small">Scores are kept on this device. To record them on the project server as well, sign in with the same sign-in name and PIN as in the Register. This is optional.</p><div class="row"><input id="si_code" type="text" placeholder="Sign-in name" autocapitalize="none" autocomplete="username" style="width:160px"><input id="si_pin" type="password" placeholder="PIN" inputmode="numeric" autocomplete="current-password" style="width:120px"><button data-act="signin">Sign in</button></div>')+(V0.msg?'<p class="note">'+esc(V0.msg)+"</p>":"")+"</div>";
@@ -117,8 +125,8 @@ function vHome(){const partTags=ps=>ps.map(p=>'<span class="tag" style="--c:'+PA
 function vMap(){const ls=myLessons(),b=ls.filter(built),d=b.filter(l=>ST.done[l.id]),r=ROLES[ST.role];
   let o="<h1>Lessons for the "+esc(r.name)+'</h1><p class="muted">'+d.length+" of "+b.length+" lessons done. "+total()+' points.</p><div class="prog"><i style="width:'+(b.length?100*d.length/b.length:0)+'%"></i></div>';
   o+='<p class="small muted">Each part has its own colour and names the role that first needs it.</p>';
-  for(const p of myParts()){const P=PARTS[p];o+='<div class="part" style="--c:'+P.c+'"><h2><span class="n">'+(/\d/.test(p)?"Part "+p:"Track")+"</span> "+esc(P.title)+' <span class="tag" style="--c:'+P.c+'">'+esc(P.who)+"</span>"+(r.optional&&r.optional.includes(p)?' <span class="small muted">optional</span>':"")+"</h2>"+
-    LESSONS.filter(l=>l.part===p).map(l=>{const dn=ST.done[l.id],pc=dn?Math.round(100*dn.pts/dn.max):0;return '<button class="les" data-lesson="'+l.id+'"'+(built(l)?"":" disabled")+'><span class="no">'+l.id+'</span><span class="t">'+esc(l.title)+'</span><span class="f">'+(built(l)?esc(l.fmt)+" · "+l.mins+" min":"being written")+"</span>"+(dn?starHtml(stars(pc))+'<span class="small" style="font-weight:800;width:44px;text-align:right">'+pc+"%</span>":'<span style="width:44px"></span>')+"</button>";}).join("")+"</div>";}
+  for(const p of myParts()){const P=PARTS[p];o+='<div class="part" style="--c:'+P.c+'"><h2><span class="n">'+(/\d/.test(p)?"Part "+p:"Track")+"</span> "+esc(SWON()&&SWC[P.title]||P.title)+' <span class="tag" style="--c:'+P.c+'">'+esc(SWON()&&SWC[P.who]||P.who)+"</span>"+(r.optional&&r.optional.includes(p)?' <span class="small muted">optional</span>':"")+"</h2>"+
+    LESSONS.filter(l=>l.part===p).map(l=>{const dn=ST.done[l.id],pc=dn?Math.round(100*dn.pts/dn.max):0;return '<button class="les" data-lesson="'+l.id+'"'+(built(l)?"":" disabled")+'><span class="no">'+l.id+'</span><span class="t">'+esc(TR(l.title))+(lesInLang(l)?"":' <span class="small muted">(English)</span>')+'</span><span class="f">'+(built(l)?esc(TR(l.fmt))+" · "+l.mins+" min":"being written")+"</span>"+(dn?starHtml(stars(pc))+'<span class="small" style="font-weight:800;width:44px;text-align:right">'+pc+"%</span>":'<span style="width:44px"></span>')+"</button>";}).join("")+"</div>";}
   if(r.optional)o+='<div class="card"><h2>The community team\'s own lessons</h2><p class="small">Facility staff may also take the full lessons for Care Group Volunteers and CHWs. They are optional and count toward your score only if you choose them.</p><div class="row"><button data-act="opt">'+(ST.opt?"Remove the optional lessons":"Add the optional lessons (Parts 2 and 3)")+"</button></div></div>";
   return o;}
 function chatHtml(){const out=[];RUN.steps.forEach((s,i)=>{if(i>RUN.i||!s.chat)return;for(const c of s.chat)out.push('<div class="msg '+c[0]+(i<RUN.i?" old":"")+'">'+(c[0]==="you"?"<small>You</small>":c[0]==="them"?"<small>"+fill(c[2]||"{first}",RUN.V).replace("{first}","Reply")+"</small>":"")+fill(c[1],RUN.V)+"</div>");});
@@ -135,7 +143,7 @@ function qHtml(q,inQuiz){const f=RUN.fb,done=f&&f.done,L="ABCDEFGH";let o='<div 
 const reviewBtn=q=>q.review!=null&&RUN.steps[q.review]?'<button class="link" data-act="review" data-i="'+q.review+'">Review that part of the lesson</button>':"";
 function vLesson(){if(!RUN)return vMap();const l=RUN.l,P=PARTS[l.part],n=(RUN.steps||l.steps).length+(l.quiz||[]).length,at=RUN.state==="quizq"?RUN.steps.length+RUN.qi:RUN.state==="done"?n:RUN.i;
   let o='<div class="row"><button class="link" data-go="map">‹ Lessons</button><span class="grow"></span><button class="link" data-lesson="'+l.id+'">Start this lesson again</button></div>'+
-    '<div><span class="tag" style="--c:'+P.c+'">'+(/\d/.test(l.part)?"Part "+l.part:P.title)+"</span> <span class='small muted'>"+esc(l.fmt)+"</span></div><h1>"+l.id+" "+esc(l.title)+'</h1><div class="prog" style="--c:'+P.c+'"><i style="width:'+Math.round(100*at/n)+'%"></i></div>';
+    '<div><span class="tag" style="--c:'+P.c+'">'+(/\d/.test(l.part)?"Part "+l.part:P.title)+"</span> <span class='small muted'>"+esc(TR(l.fmt))+"</span></div><h1>"+l.id+" "+esc(TR(l.title))+'</h1><div class="prog" style="--c:'+P.c+'"><i style="width:'+Math.round(100*at/n)+'%"></i></div>';
   if(RUN.state==="loading")return o+'<div class="card"><p>Opening the Register and setting up the lesson…</p></div>';
   if(RUN.state==="noreg")return o+'<div class="card"><p>The Register could not be opened in the other pane, so this lesson cannot run here.</p></div>';
   if(RUN.state==="nodata")return o+'<div class="card"><p>The example data has nobody who fits this lesson today. Please tell the Administrator.</p></div>';
@@ -173,6 +181,7 @@ function vTeam(){if(AUTH&&!V0.team){rpc("cbio_train_report",{p_token:AUTH.token}
 /* ---------- actions ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.go){if(d.go!=="lesson"){clearInterval(pollT);if(V0.view==="lesson"&&d.go!=="map")RUN=null;}V0.view=d.go;V0.msg=d.go==="home"?V0.msg:"";if(d.go==="map")RUN=null;if(d.go==="board")V0.board=null;if(d.go==="team")V0.team=null;return render();}
+  if(d.lang){ST.lang=d.lang;save();R.lang();return render();}
   if(d.role){ST.role=d.role;save();return render();}
   if(d.lesson)return startLesson(d.lesson);
   if(d.opt!=null&&RUN&&RUN.q&&!(RUN.fb&&RUN.fb.done)){const i=+d.opt;if(RUN.q.multi){const s=new Set(RUN.sel||[]);s.has(i)?s.delete(i):s.add(i);RUN.sel=[...s];}else RUN.sel=i;if(RUN.fb&&RUN.fb.retry)RUN.fb=Object.assign({},RUN.fb);return render();}

@@ -27,6 +27,7 @@ async def main():
         b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"]); pg=await b.new_page(viewport={"width":1500,"height":1000}); errs=[]
         pg.on("pageerror",lambda e:errs.append(str(e)[:200]))
         await pg.goto(f"http://127.0.0.1:{PORT}/mch-registry-training/index.html?reg=../cbio-mch-register/"); await pg.wait_for_timeout(2500)
+        if os.environ.get("TLANG")=="sw": await pg.evaluate("(ST.lang='sw',save(),R.lang(),render(),1)")   # TLANG=sw replays the lessons with the manual and the Register in Kiswahili
         ids=await pg.evaluate("LESSONS.filter(l=>l.steps).map(l=>l.id)"); planned=await pg.evaluate("LESSONS.filter(l=>!l.steps).map(l=>l.id)")
         fr=lambda: next(f for f in pg.frames if f!=pg.main_frame)
         ST=lambda: pg.evaluate("RUN?{state:RUN.state,i:RUN.i,n:(RUN.steps||[]).length,fb:RUN.fb,miss:RUN.miss,qi:RUN.qi,pts:RUN.pts,max:RUN.max,V:RUN.V,q:RUN.q?{kind:RUN.q.kind,ans:RUN.q.ans,num:RUN.q.num,multi:!!RUN.q.multi,n:(RUN.q.opts||[]).length}:null,s:RUN.steps&&RUN.steps[RUN.i]?{t:RUN.steps[RUN.i].t,auto:RUN.steps[RUN.i].auto!==false&&RUN.steps[RUN.i].t==='do',sol:RUN.steps[RUN.i].sol||'',k:RUN.steps[RUN.i].k||''}:null}:null")
