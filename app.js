@@ -53,6 +53,7 @@ async function startLesson(id){const l=LESSONS.find(x=>x.id===id);if(!l||!built(
   RUN={l,i:0,pts:0,max:0,miss:0,V:{},A:"",state:"loading",q:null,qi:-1,review:null,streak:0,log:[]};render();
   const ok=await R.load();if(!RUN||RUN.l!==l)return;if(!ok){RUN.state="noreg";return render();}
   R.role(l.role);await new Promise(r=>setTimeout(r,150));
+  try{R.ev('typeof TRUI!=="undefined"&&(S.trs={},1)');}catch(e){}   // each lesson starts with no translator's changes
   if(l.setup){const v=R.ev(l.setup);if(v==null&&/return null/.test(l.setup)){RUN.state="nodata";return render();}RUN.V=JSON.parse(JSON.stringify(v||{}));}R.ev("render()");
   RUN.steps=l.steps.filter(s=>!s.when||R.ev(s.when,RUN.V));enter(0);}
 function enter(i){RUN.i=i;RUN.miss=0;RUN.A="";RUN.fb=null;RUN.sel=null;RUN.tries=0;const s=RUN.steps[i];
