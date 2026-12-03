@@ -137,7 +137,7 @@ const LESSONS=[
    ok:VOK("a",{c_danger:[],c_vax:[],c_ill:[0],c_zinc:0,c_fp:0,c_muac:13.4,hh_hw:0}),hint:`Zinc: No. Family planning: No. Handwashing place: No. Type 13.4 for the child's MUAC. Touch Yes for ORS, the net, soft foods, safe water, the latrine and the child's stool.`,
    sol:`await fill({c_danger:[],c_vax:[],c_ill:[0],c_zinc:0,c_fp:0,c_muac:13.4,hh_hw:0})`},
   SAVEV("a",`UI.view==="counsel"&&UI.f.id===V.a&&UI.f.pages.length===4`),
-  {t:"info",html:`<p>Four pages fit this visit: <b>Vaccines on time</b>, <b>Diarrhoea: ORS and zinc</b>, <b>Spacing the next pregnancy</b> and <b>Washing hands with soap</b>.</p><p>Use each page the same way. Show the picture and ask what the family sees. Listen. Share the messages that fit. Ask what could make the practice hard, and agree on one thing to try.</p>`},
+  {t:"info",html:`<p>Four pages fit this visit: <b>Vaccines on time</b>, <b>Diarrhoea: ORS and zinc</b>, <b>Spacing the next pregnancy</b> and <b>Washing hands with soap</b>.</p><p>Use each page the same way. Show the picture and ask what the family sees. Listen. Share the messages that fit. Ask what could make the practice hard, and agree on one thing to try.</p><p>The questions change as the child grows. From 9 months the form asks about vitamin A in the last 6 months, and from 18 months it also asks about <b>deworming medicine</b> in the last 6 months, from the card or the mother's report.</p>`},
   {t:"do",auto:false,k:"c",chat:[["narr","The mother agrees to take Dennis for his vaccine on Friday. She will ask for zinc the next time he has diarrhoea. She will set up a tippy tap by the latrine. She wants to talk with her husband before deciding about family planning."]],
    html:`Record each page and move on with <b>Next page</b>. Vaccines, ORS and zinc, and Washing hands: <b>Counselled: the family agreed to try</b>. Spacing the next pregnancy: <b>Counselled: no agreement yet</b>. After the fourth page touch <b>Finish</b>, then <b>Save</b>. Then touch <b>Check my work</b>.`,
    ok:`UI.view==="person"&&S.v.some(v=>v.subj===V.a&&v.date===TODAY&&JSON.stringify(v.cp)===JSON.stringify([["vax",1],["ors",1],["fp",2],["hw",1]]))`,
@@ -286,7 +286,23 @@ const LESSONS=[
   {q:"What is a QIVC?",opts:["A test you take on paper","A checklist your CHW fills in while she observes your home visit or group session","A list of your households"],ans:1,why:"The score is the share of steps you did, among those that applied. It shows what to practise.",review:3},
   {q:"What QIVC score is the target for a Care Group Volunteer?",opts:["50% or more","70% or more","100%"],ans:1,why:"A score below 70% means the CHW observes the volunteer again sooner, to help her improve.",review:3}]},
 
-{id:"2.12",part:"2",title:"Volunteer check",fmt:"Check",mins:10,role:CGV,
+{id:"2.12",part:"2",title:"A child over 24 months",fmt:"Guided steps, then questions",mins:5,role:CGV,
+ setup:`(()=>{${PRE}const c=C(6,"Mercy","f",880,{reg:addD(TODAY,-860),vax:VX(880)});return Object.assign(O(c,"a"),{me:me.name})})()`,
+ steps:[
+  {t:"info",html:`<p>As a Care Group Volunteer, you visit each child every two weeks until the child is <b>24 months</b> old. After that the routine visits end, and the child no longer appears on your Due list.</p><p>The child stays on your Register until the age of five years. You live among your households, so you often hear when one of these older children is ill or is not growing well. When that happens, you ask your CHW to visit.</p>`},
+  TAB("reg","Register"),
+  {t:"do",chat:[["narr","A neighbour tells you that Mercy, who is two years and five months old, has had a cough for three days and is eating little. You go to see her. She is playing, and you find no danger sign."]],
+   html:`In the household of <b>{ahead}</b>, touch the name <b>{aname}</b>.`,ok:`UI.view==="person"&&UI.f.id===V.a`,bad:[{when:`UI.view==="person"&&UI.f.id!==V.a`,msg:`That is a different person. Touch ← Register, then touch the name {aname} in the household of {ahead}.`}],
+   hint:`Each household is a white card with the name of its head in bold. Find {ahead}. The people in the household are the blue names underneath. Touch {aname}.`,sol:`await c('button[data-act="person"][data-id="'+V.a+'"]')`},
+  {t:"info",html:`<p>Her page has no visit to start. It says: <b>This child is over 24 months. Routine home visits have ended. When you hear that the child is ill or not growing well, ask the CHW to visit.</b></p>`},
+  {t:"do",html:`Touch <b>Ask the CHW to visit this child</b>.`,ok:`(c=>!!c&&!!c.ask&&!c.ask.done)(by("c",V.a))`,hint:`The button is under her date of birth, before Refer to health facility.`,sol:`await c('button[data-act="askchw"]')`},
+  {t:"info",html:`<p>The button has become the red label <b>The volunteer asks for a visit (child over 24 months)</b>. Your CHW receives the request when your tablets next sync. {aname} then appears on her Due list with the same label, and she makes a follow-up visit with her thermometer, scale and MUAC tape. Her visit clears the label.</p><p>A <b>danger sign</b> is different. If the child cannot drink, vomits everything, has convulsions, is unusually sleepy, or has fast or difficult breathing, do not wait for the CHW. Touch <b>Refer to health facility</b> and ask the family to go the same day.</p>`}],
+ quiz:[
+  {q:"Until what age do you visit a child every two weeks?",opts:["12 months","24 months","Five years"],ans:1,why:"Routine home visits end at 24 months. The child stays on your Register until five years.",review:0},
+  {q:"You hear that a child aged three years is not growing well. She has no danger sign. What do you do?",opts:["Nothing: she is too old for the programme","Open her page and touch Ask the CHW to visit this child","Start a routine visit"],ans:1,why:"The CHW makes a follow-up visit and measures the child.",review:4},
+  {q:"A child aged three years has convulsions. What do you do?",opts:["Ask the CHW to visit and wait for her","Refer to the health facility at once","Come back in two weeks"],ans:1,why:"A danger sign is never left to wait. The family goes to the facility the same day.",review:5}]},
+
+{id:"2.13",part:"2",title:"Volunteer check",fmt:"Check",mins:10,role:CGV,
  setup:`(()=>{${PRE}const w=W(5,"Gesare Nyamweya",27,40,{reg:addD(TODAY,-120),anc:3});return O(w,"a")})()`,
  steps:[
   {t:"info",html:`<p>This check has one task and no step-by-step help. It is a whole home visit, with the counselling that follows it.</p>`},
