@@ -54,6 +54,7 @@ async function startLesson(id){const l=LESSONS.find(x=>x.id===id);if(!l||!built(
   const ok=await R.load();if(!RUN||RUN.l!==l)return;if(!ok){RUN.state="noreg";return render();}
   R.role(l.role);await new Promise(r=>setTimeout(r,150));
   try{R.ev('typeof TRUI!=="undefined"&&(S.trs={},1)');}catch(e){}   // each lesson starts with no translator's changes
+  try{R.ev('typeof pzOn==="function"&&((S.progs||[]).forEach(p=>{if(p.cfg&&p.cfg.pulse)p.cfg.pulse.on='+(l.pulse?"true":"false")+'}),S.cfg.pulse&&(S.cfg.pulse.on='+(l.pulse?"true":"false")+'),1)');}catch(e){}   // pulse surveys are off in the practice copy, except in the lesson that teaches them
   if(l.setup){const v=R.ev(l.setup);if(v==null&&/return null/.test(l.setup)){RUN.state="nodata";return render();}RUN.V=JSON.parse(JSON.stringify(v||{}));}R.ev("render()");
   RUN.steps=l.steps.filter(s=>!s.when||R.ev(s.when,RUN.V));enter(0);}
 function enter(i){RUN.i=i;RUN.miss=0;RUN.A="";RUN.fb=null;RUN.sel=null;RUN.tries=0;const s=RUN.steps[i];
