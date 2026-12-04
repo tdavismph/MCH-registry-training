@@ -24,3 +24,63 @@ LESSONS.push(
   {q:"A question has been asked for a week, and you see a spelling mistake in it. What can you do?",opts:["Correct the words in Settings","End it today, and send out a corrected question with later dates","Nothing at all"],ans:1,why:"The words cannot be changed once families have been asked, so that all the answers are to the same question.",review:6},
   {q:"On the QIVC page, a volunteer's tablet last connected 25 days ago and her visits look few. What do you conclude?",opts:["She has stopped working","Her visits may still be on her tablet; her tablet should be brought to a connection first","The Register has lost her visits"],ans:1,why:"Records reach the server only when a tablet connects. Check the connection before judging the work.",review:4}]}
 );
+
+/* Register 0.35: looking-ahead counselling pages, the volunteer's monthly group session, and Care Group meetings. */
+LESSONS.splice(LESSONS.findIndex(l=>l.id==="2.6")+1,0,
+{id:"2.6b",part:"2",title:"Looking ahead in counselling",fmt:"Guided steps",mins:8,role:CGV,ahead:true,
+ setup:`(()=>{${PRE}const c=C(5,"Mercy","f",160,{vax:VX(160)});return Object.assign(O(c,"a"),{mama:"Mama Mercy"})})()`,
+ steps:[
+  {t:"info",html:`<p>A counselling page opens when an answer shows a problem, for example a No to "Only breast milk". That helps a family after something has gone wrong. Good counselling also <b>looks ahead</b>: the mother should hear how to start foods before her baby is six months old, and not after.</p><p>So the Register also offers pages for what the family will need <b>before the next visits</b>, by the stage of the pregnancy or the age of the child. They carry a blue label, <b>Looking ahead</b>. Pages from a problem found today carry a yellow label, <b>From today's answers</b>.</p>`},
+  START("a",{chat:[["narr","{aname} is a little over five months old. Her mother greets you."]]}),
+  {t:"do",auto:false,k:"v",chat:[["them","She is well. She has not been ill. She takes only my milk. I started the injection at the clinic last month.","{mama}"]],
+   html:`Record the visit: no danger sign, no illness, <b>Yes</b> to only breast milk and <b>Yes</b> to family planning. Touch <b>Save</b>. Then touch <b>Check my work</b>.`,
+   ok:`UI.view==="counsel"&&!!UI.f&&UI.f.id===V.a&&(UI.f.fw||[]).length>0`,
+   bad:[{when:`UI.view==="person"`,msg:`The visit was saved with an answer that differs from the story. Touch Start this lesson again.`}],
+   hint:`Every answer is the good one: None of the above for the lists, and Yes for the two questions. Then Save.`,
+   sol:`await fill({});await c('button[data-act="savevisit"]')`},
+  {t:"info",html:`<p>Every answer was good, and still the Register offers pages. {aname} will be six months old in a few weeks, so the pages are <b>Spacing the next pregnancy</b>, <b>First foods at six months</b>, <b>Safe drinking water</b> and <b>Washing hands with soap</b>. Breastfeeding alone stops protecting a mother from pregnancy once the baby takes other food, and food and water bring new risks of diarrhoea.</p><p>A visit never has more than <b>four</b> pages. Pages from today's answers come first, and one place is kept for a page that looks ahead.</p>`},
+  {t:"do",auto:false,k:"c",chat:[["narr","The mother agrees with each page."]],
+   html:`For each page touch <b>Counselled: the family agreed to try</b>, then <b>Next page</b>. After the last page touch <b>Finish</b>, then <b>Save</b>. Then touch <b>Check my work</b>.`,
+   ok:`UI.view==="person"&&S.v.some(v=>v.subj===V.a&&v.date===TODAY&&Array.isArray(v.cp)&&v.cp.length>=2&&v.cp.every(x=>x[1]===1))`,
+   hint:`On each page the three choices are under the picture and the messages. Touch the first choice, then Next page.`,
+   sol:`for(const id of UI.f.pages.slice()){await ans(id,1);await c('button[data-act="cpnext"]');}await c('button[data-act="cpdone"]')`},
+  {t:"info",html:`<p>A page you have recorded as counselled is <b>not offered again</b> for that stage, to you or to the CHW. If you choose <b>Not counselled today</b>, it comes back at the next visit. So the CHW and you share the work: whoever visits at the right time gives the page.</p><p>Some examples of when pages look ahead: newborn care in the last weeks of pregnancy; family planning from one month to six months; first foods from four and a half months; vitamin A and deworming before the first birthday.</p><p>A follow-up visit to a sick child has no looking-ahead pages. It keeps to the illness.</p>`}],
+ quiz:[
+  {q:"A page has the blue label Looking ahead. Why was it offered?",opts:["Because of a wrong answer today","Because the family will need it before the next visits","Because the CHW asked for it"],ans:1,why:"Looking-ahead pages follow the stage of the pregnancy or the child's age, whatever today's answers were.",review:1},
+  {q:"You recorded First foods at six months as counselled. The CHW visits the same child next week. Is she offered that page?",opts:["Yes, always","No, it has been given for this stage","Only if the child is ill"],ans:1,why:"Once either worker has recorded the page as counselled for that stage, it is not offered again.",review:6},
+  {q:"What is the largest number of pages after one visit?",opts:["Two","Four","Eight"],ans:1,why:"Four. Pages from today's answers come first, and one place is kept for a page that looks ahead.",review:4}]},
+{id:"2.6c",part:"2",title:"Your monthly group session",fmt:"Guided steps",mins:6,role:CGV,
+ setup:`(()=>{${PRE}S.gm=(S.gm||[]).filter(g=>!(g.by===S.sess.id&&g.date.slice(0,7)===TODAY.slice(0,7)));save();return {me:me.name,n:gmHH(S.sess.id).length}})()`,
+ steps:[
+  {t:"info",html:`<p>Each month you do two things for your households: one <b>group session</b> for all the women together, and one <b>home visit</b> to each household. In the group session you teach the month's lesson. In the home visit you see how the family is doing with it.</p><p>You record the group session in the Register, with the households that came. The top of your Due list reminds you when the month's session is not recorded yet.</p>`},
+  TAB("meet","Group session"),
+  {t:"do",html:`Touch <b>Record a group session</b>.`,ok:`UI.view==="meet"&&!!UI.f&&!!UI.f.form`,hint:`It is the blue button in the first card.`,sol:`await c('button[data-gm="new"]')`},
+  {t:"do",auto:false,k:"g",chat:[["narr","You held the session today on handwashing. All your households came except the last two on the list."]],
+   html:`Leave the date as today. Type the topic <b>Handwashing</b>. Touch every household except the last two, then touch <b>Save the group session</b>. Then touch <b>Check my work</b>.`,
+   ok:`UI.view==="meet"&&S.gm.some(g=>g.kind==="ng"&&g.by===S.sess.id&&g.date===TODAY&&g.att.length===g.n-2)`,
+   bad:[{when:`S.gm.some(g=>g.kind==="ng"&&g.by===S.sess.id&&g.date===TODAY&&g.att.length!==g.n-2)`,msg:`The session is saved, but the number of households differs from the story. Touch Start this lesson again.`}],
+   hint:`A household you have touched shows a tick. Touch it again to remove the tick. The count above the list shows how many are ticked.`,
+   sol:`await ty('#f_gmtopic','Handwashing');for(const id of [...document.querySelectorAll('button[data-gm="t"]')].map(b=>b.dataset.id).slice(0,-2)){await c('button[data-gm="t"][data-id="'+id+'"]');}await c('button[data-gm="save"]')`},
+  {t:"info",html:`<p>The session is in the list, with the number of households that came. Your CHW sees it on her Meetings page after your tablet next connects.</p><p>A woman who missed the session should get the lesson at her home visit this month.</p>`}],
+ quiz:[
+  {q:"How often do you hold a group session?",opts:["Every week","Once a month","Only when the CHW asks"],ans:1,why:"One group session and one home visit to each household, every month.",review:1},
+  {q:"A mother did not come to the session. What do you do?",opts:["Nothing","Give her the lesson at her home visit this month","Remove her household"],ans:1,why:"The home visit is the chance to cover what she missed.",review:5}]});
+LESSONS.splice(LESSONS.findIndex(l=>l.id==="3.9")+1,0,
+{id:"3.9b",part:"3",title:"Care Group meetings",fmt:"Guided steps",mins:7,role:CHW,
+ setup:`(()=>{${PRE}S.gm=(S.gm||[]).filter(g=>!(g.by===S.sess.id&&g.date===TODAY));save();return {me:me.name}})()`,
+ steps:[
+  {t:"info",html:`<p>You meet your Care Group Volunteers at the <b>Care Group meeting</b>, twice a month. You teach them the lesson they will pass on, go through their difficulties, and their tablets connect. You record each meeting in the Register, with the volunteers who were present.</p>`},
+  TAB("meet","Meetings"),
+  {t:"info",html:`<p>The first card counts the meetings you have recorded this month, out of the 2 expected. The table <b>My volunteers</b> has one line for each volunteer: the Care Group meetings she attended in the last six months, whether she has recorded her own <b>group session</b> this month, in how many of the last six months she held one, and the share of her households that came.</p>`},
+  {t:"ask",kind:"num",q:"In the table My volunteers, how many volunteers have a group session recorded this month?",ans:`gmVols(S.sess.id).filter(v=>gmMine("ng",v.id).some(g=>gmMonth(g.date)===gmMonth(TODAY))).length`,why:"Count the lines where the column Group session this month shows a date. The others say Not recorded."},
+  {t:"do",html:`Touch <b>Record a Care Group meeting</b>.`,ok:`UI.view==="meet"&&!!UI.f&&!!UI.f.form`,hint:`It is the blue button in the first card.`,sol:`await c('button[data-gm="new"]')`},
+  {t:"do",auto:false,k:"g",chat:[["narr","Today's meeting covered danger signs in the newborn. Every volunteer came except the last one on the list."]],
+   html:`Type the topic <b>Danger signs in the newborn</b>. Touch every volunteer except the last, then touch <b>Save the meeting</b>. Then touch <b>Check my work</b>.`,
+   ok:`UI.view==="meet"&&S.gm.some(g=>g.kind==="cg"&&g.by===S.sess.id&&g.date===TODAY&&g.att.length===g.n-1)`,
+   bad:[{when:`S.gm.some(g=>g.kind==="cg"&&g.by===S.sess.id&&g.date===TODAY&&g.att.length!==g.n-1)`,msg:`The meeting is saved, but the number of volunteers differs from the story. Touch Start this lesson again.`}],
+   hint:`A volunteer you have touched shows a tick. The count above the list shows how many are ticked.`,
+   sol:`await ty('#f_gmtopic','Danger signs in the newborn');for(const id of [...document.querySelectorAll('button[data-gm="t"]')].map(b=>b.dataset.id).slice(0,-1)){await c('button[data-gm="t"][data-id="'+id+'"]');}await c('button[data-gm="save"]')`},
+  {t:"info",html:`<p>The Supervisor and the Administrator see, on the Reports page, the meetings held and the volunteers' attendance for each Care Group, and the group sessions the volunteers held.</p><p>A volunteer who misses two meetings in a row deserves a visit: she has missed two lessons, and her tablet has not connected.</p>`}],
+ quiz:[
+  {q:"How many Care Group meetings are expected each month?",opts:["One","Two","Four"],ans:1,why:"Two a month. The first card on the Meetings page counts those recorded.",review:1},
+  {q:"The table shows Not recorded under Group session this month for one volunteer. What does it mean?",opts:["She has left the programme","She has not recorded this month's session, or her tablet has not connected since","The Register has an error"],ans:1,why:"Ask her at the next meeting, and bring her tablet to a connection.",review:3}]});
