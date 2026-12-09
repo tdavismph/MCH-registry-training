@@ -1,4 +1,4 @@
-# MCH Register Training
+# CBIO+ MCH Register Training
 
 An interactive training manual for the [CBIO+ MCH Register](https://tdavismph.github.io/CBIO-MCH-Register/), organised by role. Directions are on the left; the learner does each task in the Register itself, on example data, on the right. The manual checks what was done and answers at once. It follows the same design as the CMD Register Training.
 

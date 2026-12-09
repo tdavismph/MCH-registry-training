@@ -1,4 +1,4 @@
-/* MCH Register Training: the engine. Directions and scoring on the left; the Register itself, on example data, on the right.
+/* CBIO+ MCH Register Training: the engine. Directions and scoring on the left; the Register itself, on example data, on the right.
    The two pages are served from the same site, so this page can read what the learner did in the Register and answer at once. */
 const QS=new URLSearchParams(location.search);
 const REG=QS.get("reg")||"../CBIO-MCH-Register/";
@@ -125,7 +125,7 @@ function render(){const v=$("#view");document.querySelectorAll("header.top [data
   const c=v.querySelector(".chat");if(c)c.scrollTop=c.scrollHeight;
   if(V0.view!=="lesson")v.scrollTop=0;else{const f=v.querySelector(".fb");if(f)f.scrollIntoView({block:"nearest"});}}
 function vHome(){const partTags=ps=>ps.map(p=>'<span class="tag" style="--c:'+PARTS[p].c+'">'+(/\d/.test(p)?"Part "+p:PARTS[p].title)+"</span>").join(" ");
-  let o='<h1>MCH Register Training</h1><p class="muted">Learn the CBIO+ MCH Register by using it. Directions appear on this side. You do each task in the Register on the other side, on example data.</p>';
+  let o='<h1>CBIO+ MCH Register Training</h1><p class="muted">Learn the CBIO+ MCH Register by using it. Directions appear on this side. You do each task in the Register on the other side, on example data.</p>';
   o+='<div class="card"><h2>Language · Lugha</h2><div class="row"><button class="role'+(ST.lang!=="sw"?" on":"")+'" data-lang="en" style="min-width:140px"><b>English</b></button><button class="role'+(ST.lang==="sw"?" on":"")+'" data-lang="sw" style="min-width:140px"><b>Kiswahili</b></button></div><p class="small muted">Kiswahili: Parts 1 and 2 so far. Other lessons are shown in English, and the Register beside them is in Kiswahili. · Kiswahili: Sehemu ya 1 na ya 2 kwa sasa.</p></div>';
   o+='<div class="card"><h2>1. Your name</h2><input id="nm" type="text" placeholder="Your name, for the leader board" value="'+esc(ST.name)+'" autocomplete="name"></div>';
   o+='<div class="card"><h2>2. Your role</h2><p class="small muted">Each role takes the parts shown in colour. A role further along takes everything before it as well.</p><div class="roles">'+Object.entries(ROLES).map(([k,r])=>'<button class="role'+(ST.role===k?" on":"")+'" data-role="'+k+'"><b>'+r.name+"</b><span>"+partTags(r.parts)+"</span>"+(r.optional?'<span class="small muted">Optional: '+r.optional.map(p=>"Part "+p).join(", ")+"</span>":"")+"</button>").join("")+"</div></div>";
