@@ -57,6 +57,9 @@ async function startLesson(id){const l=LESSONS.find(x=>x.id===id);if(!l||!built(
   try{R.ev('typeof pzOn==="function"&&((S.progs||[]).forEach(p=>{if(p.cfg&&p.cfg.pulse)p.cfg.pulse.on='+(l.pulse?"true":"false")+'}),S.cfg.pulse&&(S.cfg.pulse.on='+(l.pulse?"true":"false")+'),1)');}catch(e){}   // pulse surveys are off in the practice copy, except in the lesson that teaches them
   try{R.ev('(window.CPLOOK='+(l.ahead?"true":"false")+',1)');}catch(e){}
   try{R.ev('(window.CONASK='+(l.consent?"true":"false")+',1)');}catch(e){}
+  /* Register 0.42 asks for a phone number and for consent to messages at the census and at the first home visit. The practice copy switches
+     those questions off, so that the older lessons run as written, except in a lesson marked phone:true. */
+  try{R.ev('(window.PHASK='+(l.phone?"true":"false")+',1)');}catch(e){}
   try{R.ev('(window.LOCSIM='+(+l.loc||0)+',1)');}catch(e){}   // Register 0.41: with the example data the tablet's real location is not read; a lesson marked loc:<metres> behaves as if the tablet were that far from the house   // the permission question before a first home visit (Register 0.37) is off in the practice copy, except in a lesson marked consent:true   // looking-ahead counselling pages (Register 0.35) are off in the practice copy, except in the lesson that teaches them
   if(l.setup){const v=R.ev(l.setup);if(v==null&&/return null/.test(l.setup)){RUN.state="nodata";return render();}RUN.V=JSON.parse(JSON.stringify(v||{}));}R.ev("render()");
   RUN.steps=l.steps.filter(s=>!s.when||R.ev(s.when,RUN.V));enter(0);}
