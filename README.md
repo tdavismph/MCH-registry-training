@@ -4,6 +4,7 @@ An interactive training manual for the [CBIO+ MCH Register](https://tdavismph.gi
 
 - `index.html`, `app.css`, `app.js`: the manual.
 - `lessons.js` and the other `lessons*.js` files: the course. A lesson with `steps` is built; one without is listed as planned.
+- `lessons10.js` (Register 0.42 to 0.44): 2.6e A phone number, and agreeing to messages (volunteer); E.5 Phone numbers and messages at the census; 3.11 The Contact page: texts and calls (CHW); 5.10 Phone numbers and the Contact page: the Settings (Administrator). `phone:true` switches the Register's phone questions on; in every other lesson they are off. The practice copy never opens a messages or phone app (`SMSSIM`).
 - `tests/replay.py`: replays every built lesson in a browser, doing each step the way a learner would, and reports any step the manual does not accept. Run it after any change to the lessons or to the Register.
 - `server/training.sql`: optional. Run once in the Supabase SQL editor of the **cbio-home-visit-register** project to keep scores on the server, so that the leader board is real and an Administrator, Supervisor or CHW can see who has completed what. Without it, scores stay on each learner's device.
 
