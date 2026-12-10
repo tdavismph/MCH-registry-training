@@ -15,7 +15,7 @@ const ty=async(s,v)=>{const e=document.querySelector(s);if(!e)throw new Error("n
 const sel=ty,ans=(id,v)=>c('button[data-ans="'+id+'"][data-v="'+v+'"]'),multi=(id,v)=>c('button[data-multi="'+id+'"][data-v="'+v+'"]'),none=id=>c('button[data-none="'+id+'"]');
 const fill=async spec=>{for(let n=0;n<80;n++){const F=UI.f,p=subj(F.kind,F.id),qs=questions(F.slot,S.sess.role,F.a,p);let did=false;
   for(const q of qs){const a=F.a[q.id],wv=spec[q.id];
-    if(q.ty==="yn"){const t=wv===undefined?1:wv;if(a!==t){await ans(q.id,t);did=true;break;}}
+    if(q.ty==="yn"){const t=wv===undefined?(q.id==="o_sick"?0:1):wv;if(a!==t){await ans(q.id,t);did=true;break;}}
     else if(q.ty==="pick"){const t=wv===undefined?0:wv;if(a!==t){await ans(q.id,t);did=true;break;}}
     else if(q.ty==="multi"){if(!Array.isArray(a)){if((wv||[]).length)await multi(q.id,wv[0]);else await none(q.id);did=true;break;}const m=(wv||[]).find(i=>!a.includes(i));if(m!==undefined){await multi(q.id,m);did=true;break;}}
     else if(q.ty==="vax"){if(!document.querySelector('button[data-none="c_vax"]'))continue;const x=F.a.c_vax;if(!Array.isArray(x)){if((wv||[]).length)await c('button[data-vax="'+wv[0]+'"]');else await none("c_vax");did=true;break;}const m=(wv||[]).find(i=>!x.includes(i));if(m!==undefined){await c('button[data-vax="'+m+'"]');did=true;break;}}
