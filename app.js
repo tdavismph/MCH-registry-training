@@ -1,7 +1,12 @@
 /* CBIO+ MCH Register Training: the engine. Directions and scoring on the left; the Register itself, on example data, on the right.
    The two pages are served from the same site, so this page can read what the learner did in the Register and answer at once. */
+/* The CBIO+ course links here. Change COURSE_URL when the course moves from its draft repository. */
+const COURSE_URL="https://tdavismph.github.io/CBIO-draft-training/";
 const QS=new URLSearchParams(location.search);
 const REG=QS.get("reg")||"../CBIO-MCH-Register/";
+/* Address settings: ?role=chw opens the training for that role (chv, chw, sup, admin, fac or enum); ?lesson=2.2 opens that lesson;
+   ?from=course shows a link back to the CBIO+ course in the top bar. reg and srv are as before. */
+const Q_ROLE=QS.get("role"),Q_LESSON=QS.get("lesson"),FROM_COURSE=QS.get("from")==="course";
 const SERVER={url:QS.get("srv")||"https://gfnsviikjfczavcgpiok.supabase.co",key:"sb_publishable_yOmoOtyENRLgPBzt4W8u2Q_LoQ7nN-x"};   // the same project as the CBIO+ MCH Register (Kenya)
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -9,6 +14,7 @@ const KEY="mchtrain1";
 let ST={name:"",role:"chv",done:{},opt:false,lang:"en"};
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.done)ST=Object.assign(ST,j);}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}};
+if(Q_ROLE&&typeof ROLES!=="undefined"&&ROLES[Q_ROLE]&&ST.role!==Q_ROLE){ST.role=Q_ROLE;save();}
 let AUTH=null;try{AUTH=JSON.parse(sessionStorage.getItem(KEY+"a")||"null");}catch(e){}
 const V0={view:"home",cur:null,msg:"",board:null,team:null};
 
@@ -120,13 +126,13 @@ const maxAll=()=>LESSONS.filter(built).reduce((a,l)=>a+lesMax(l),0);
 
 /* ---------- screens ---------- */
 function render(){const v=$("#view");document.querySelectorAll("header.top [data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===V0.view||(b.dataset.go==="map"&&V0.view==="lesson")));
-  $("#pts").textContent=total()+" points";$("#teambtn").hidden=!["admin","sup","chw"].includes(ST.role);
+  $("#pts").textContent=total()+" points";{const cb=$("#coursebtn");cb.hidden=!FROM_COURSE;cb.href=COURSE_URL;cb.textContent=SWON()?"Rudi kwenye kozi ya CBIO+":"Back to the CBIO+ course";}$("#teambtn").hidden=!["admin","sup","chw"].includes(ST.role);
   v.innerHTML=chrome(({home:vHome,map:vMap,lesson:vLesson,board:vBoard,team:vTeam}[V0.view])());
   const c=v.querySelector(".chat");if(c)c.scrollTop=c.scrollHeight;
   if(V0.view!=="lesson")v.scrollTop=0;else{const f=v.querySelector(".fb");if(f)f.scrollIntoView({block:"nearest"});}}
 function vHome(){const partTags=ps=>ps.map(p=>'<span class="tag" style="--c:'+PARTS[p].c+'">'+(/\d/.test(p)?"Part "+p:PARTS[p].title)+"</span>").join(" ");
-  let o='<h1>CBIO+ MCH Register Training</h1><p class="muted">Learn the CBIO+ MCH Register by using it. Directions appear on this side. You do each task in the Register on the other side, on example data.</p>';
-  o+='<div class="card"><h2>Language · Lugha</h2><div class="row"><button class="role'+(ST.lang!=="sw"?" on":"")+'" data-lang="en" style="min-width:140px"><b>English</b></button><button class="role'+(ST.lang==="sw"?" on":"")+'" data-lang="sw" style="min-width:140px"><b>Kiswahili</b></button></div><p class="small muted">Kiswahili: Parts 1 and 2 so far. Other lessons are shown in English, and the Register beside them is in Kiswahili. · Kiswahili: Sehemu ya 1 na ya 2 kwa sasa.</p></div>';
+  let o='<h1>CBIO+ MCH Register Training</h1><p class="muted">Learn the CBIO+ MCH Register (CBIO-MCH-Register) by using it. Directions appear on this side. You do each task in the Register on the other side, on example data.</p>';
+  o+='<div class="card"><h2>Language · Lugha</h2><div class="row"><button class="role'+(ST.lang!=="sw"?" on":"")+'" data-lang="en" style="min-width:140px"><b>English</b></button><button class="role'+(ST.lang==="sw"?" on":"")+'" data-lang="sw" style="min-width:140px"><b>Kiswahili</b></button></div><p class="small muted">Kiswahili: Part 1, most of Part 2, and lesson 3.9c so far. Other lessons are shown in English, and the Register beside them is in Kiswahili. · Kiswahili: Sehemu ya 1, sehemu kubwa ya Sehemu ya 2, na somo 3.9c kwa sasa.</p></div>';
   o+='<div class="card"><h2>1. Your name</h2><input id="nm" type="text" placeholder="Your name, for the leader board" value="'+esc(ST.name)+'" autocomplete="name"></div>';
   o+='<div class="card"><h2>2. Your role</h2><p class="small muted">Each role takes the parts shown in colour. A role further along takes everything before it as well.</p><div class="roles">'+Object.entries(ROLES).map(([k,r])=>'<button class="role'+(ST.role===k?" on":"")+'" data-role="'+k+'"><b>'+r.name+"</b><span>"+partTags(r.parts)+"</span>"+(r.optional?'<span class="small muted">Optional: '+r.optional.map(p=>"Part "+p).join(", ")+"</span>":"")+"</button>").join("")+"</div></div>";
   o+='<div class="card"><h2>3. Keeping your score</h2>'+(AUTH?'<p>Signed in as <b>'+esc(AUTH.name)+'</b>. Your scores are recorded on the project server.</p><div class="row"><button data-act="signout">Sign out</button></div>':'<p><b>No sign-in is needed.</b> You can skip this and go straight to the lessons. Your points are kept in this browser on this device.</p><details'+(V0.msg?' open':'')+'><summary style="cursor:pointer">Optional: also save my scores to the project server</summary><p class="small">Only for project staff who have a Register account. Use the same sign-in name and PIN as in the Register; your Administrator gives you these. Your scores then appear on the project leader board.</p><div class="row"><input id="si_code" type="text" placeholder="Sign-in name" autocapitalize="none" autocomplete="username" style="width:160px"><input id="si_pin" type="password" placeholder="PIN" inputmode="numeric" autocomplete="current-password" style="width:120px"><button data-act="signin">Sign in</button></div></details>')+(V0.msg?'<p class="note">'+esc(V0.msg)+"</p>":"")+"</div>";
@@ -221,5 +227,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="numan
   try{const w=localStorage.getItem(KEY+"w");if(w&&/px|%/.test(w))document.documentElement.style.setProperty("--lw",w.trim());}catch(e){}})();
 
 FR().addEventListener("load",()=>R.hook());
-R.load().then(ok=>{if(ok&&!RUN)R.role("chv|s_chv00|ke");});   // before any lesson: the practice copy, as a Care Group Volunteer
+const linked=Q_LESSON&&LESSONS.find(l=>l.id===Q_LESSON&&built(l));
+if(linked)startLesson(linked.id);   // a link that names a lesson opens it at once
+else R.load().then(ok=>{if(ok&&!RUN)R.role("chv|s_chv00|ke");});   // before any lesson: the practice copy, as a Care Group Volunteer
 render();

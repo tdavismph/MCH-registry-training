@@ -1,11 +1,11 @@
 /* Lessons for Register builds 0.42 to 0.44: phone numbers, consent to messages, the Contact page and its Settings.
-   2.6e (Volunteer): a phone number and messages at the first home visit (phone:true and consent:true switch the questions on).
+   2.6g (Volunteer; numbered 2.6e until 25 December 2026, when it shared that number with "Where you are when you save a visit"): a phone number and messages at the first home visit (phone:true and consent:true switch the questions on).
    E.5 (Enumerator): the same questions at the census (reading and questions).
    3.11 (CHW): the Contact page: a text to a mother about her referral, recording her answer, and a text to a volunteer.
    5.10 (Administrator): the Settings switches.
    SMSSIM keeps the practice copy from opening a messages or phone app. */
-LESSONS.splice(LESSONS.findIndex(l=>l.id==="2.6d")+1,0,
-{id:"2.6e",part:"2",title:"A phone number, and agreeing to messages",fmt:"Guided steps",mins:10,role:CGV,consent:true,phone:true,
+LESSONS.splice(LESSONS.findIndex(l=>l.id==="2.6e")+1,0,
+{id:"2.6g",part:"2",title:"A phone number, and agreeing to messages",fmt:"Guided steps",mins:10,role:CGV,consent:true,phone:true,
  setup:`(()=>{${PRE}const h=mk("hh",{chvId:S.sess.id,village:HH[0].village,head:"Kerubo Ondieki"}),w=mk("w",{hhId:h.id,name:"Kerubo Ondieki",age:27,preg:true,edd:addD(TODAY,120),reg:addD(TODAY,-20)});save();return {a:h.id,w:w.id,aname:w.name};})()`,
  steps:[
   {t:"info",html:`<p>The project may sometimes text or call a mother: for example to remind her of a referral or a vaccination. So that it can, you ask her two separate things, at the census or before the first home visit:</p><ul><li><b>A phone number</b>, with her permission, and whose phone it is.</li><li><b>Whether she agrees to receive messages.</b> If yes, whether the messages may mention the pregnancy or the child's health, or must stay general, because others may read a shared phone.</li></ul><p>She also says how she prefers to be contacted, and in which language. She may say no to any of it.</p>`},

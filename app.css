@@ -30,6 +30,8 @@ header.top{display:flex;align-items:center;gap:8px;padding:10px 14px;background:
 .brk{flex-basis:100%;height:0}
 .brand small{display:block;font-weight:600;color:var(--muted);font-size:12px}
 header.top button{min-height:36px;padding:5px 10px;font-size:14px}
+header.top a.course{display:inline-flex;align-items:center;min-height:36px;padding:5px 10px;font-size:14px;font-weight:700;border:1px solid var(--accent);border-radius:10px;color:var(--accent);text-decoration:none;background:var(--soft)}
+header.top a.course[hidden]{display:none}
 header.top button.on{background:var(--soft);border-color:var(--accent)}
 .pts{font-weight:800;font-variant-numeric:tabular-nums;background:var(--good-bg);color:var(--good);border-radius:999px;padding:4px 12px;font-size:14px}
 #view{flex:1;overflow-y:auto;padding:16px 16px 40px;display:flex;flex-direction:column;gap:14px}

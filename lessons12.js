@@ -6,7 +6,7 @@ const OWNKID=`const own=(vid)=>{const g=selfGroup(vid),m=by("w",g.pid);let c=S.c
  c.dob=addD(TODAY,-200);c.vax=VX(200);delete c.small;put("c",c);S.r.filter(r=>r.subj===c.id&&r.st!=="done").forEach(r=>{r.st="done";r.fuDone=1;put("r",r);});
  S.v.filter(v=>v.subj===c.id&&v.role==="chv"&&diff(TODAY,v.date)<31).forEach(v=>{v.date=addD(TODAY,-31);put("v",v);});
  S.v.filter(v=>v.subj===c.id&&v.support&&!v.supportDone).forEach(v=>{v.supportDone=1;put("v",v);});return c;};`;
-LESSONS.splice(LESSONS.findIndex(l=>l.id==="2.7"),0,
+LESSONS.splice(LESSONS.findIndex(l=>l.id==="2.6e")+1,0,
 {id:"2.6f",part:"2",title:"My own check",fmt:"Guided steps",mins:10,role:CGV,
  setup:`(()=>{${PRE}${OWNKID}const c=own(me.id);mk("v",{subj:c.id,kind:"c",hhId:c.hhId,slot:"W14",date:addD(TODAY,-31),by:me.id,role:"chv",self:1,commit:"Give him an egg three days a week",a:{c_danger:[],c_now:[],c_ill:[],o_sick:0}});VIX=null;
   return Object.assign(O(c,"c"),{me:me.name,last:"Give him an egg three days a week"})})()`,

@@ -34,7 +34,11 @@ LESSONS.splice(LESSONS.findIndex(l=>l.id==="2.6c")+1,0,
 /* Lesson 2.6e (Register 0.40 and 0.41): the tablet records where it is when a visit is saved, and asks when it is far from the house.
    loc:800 makes the practice copy behave as if the tablet were 800 m from the house (window.LOCSIM); with the example data the Register never
    reads the learner's real location. The answers of the visit are filled in for the learner (pre), so that the lesson is about the question. */
-const LOCFILL=`(()=>{for(let k=0;k<6;k++)document.querySelectorAll("#app .q").forEach(q=>{if(q.closest('[style*="position:fixed"]'))return;const bs=[...q.querySelectorAll("button")];if(!bs.length||bs.some(b=>b.classList.contains("on")))return;const none=bs.find(b=>/None of the above/.test(b.textContent));(none||bs[bs.length>2?bs.length-1:0]).click();});return 1})()`;
+const LOCFILL=`(()=>{for(let k=0;k<60;k++){let did=false;   // one answer at a time: each answer redraws the form, and may show a further question
+  for(const q of document.querySelectorAll("#app .q")){if(q.closest('[style*="position:fixed"]'))continue;const bs=[...q.querySelectorAll("button")];if(!bs.length||bs.some(b=>b.classList.contains("on")))continue;
+   const id=bs[0].dataset.ans||"",no=bs.find(b=>b.textContent.trim()==="No"),none=bs.find(b=>/None of the above/.test(b.textContent));
+   ((id==="o_sick"||id==="c_preg")&&no||none||bs[bs.length>2?bs.length-1:0]).click();did=true;break;}
+  if(!did)break;}return 1})()`;
 LESSONS.splice(LESSONS.findIndex(l=>l.id==="2.6d")+1,0,
 {id:"2.6e",part:"2",title:"Where you are when you save a visit",fmt:"Guided steps",mins:8,role:CGV,loc:800,
  setup:`(()=>{${PRE}const i=HH.findIndex(h=>!h.con&&hhGps(h));if(i<0)return null;const c=C(i,"Kemunto Bosire","f",150,{vax:VX(150)});save();return O(c,"k");})()`,
